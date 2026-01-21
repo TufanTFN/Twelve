@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CoreGlyph | Digital Registry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .pane { display: none; } .pane.active { display: block; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.98); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .loading { opacity: 0.5; pointer-events: none; filter: grayscale(1); }
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 200; display: none; width: 90%; max-width: 380px; text-align: center; }
+        .grad-core { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden selection:bg-blue-100">
+
+    <div id="toast" class="bg-slate-950 text-white px-8 py-5 rounded-2xl font-bold text-[10px] shadow-2xl uppercase tracking-[0.2em] border border-white/10"></div>
+
+    <nav class="bg-white/80 backdrop-blur-xl sticky top-0 z-50 p-5 flex justify-between items-center border-b">
+        <div onclick="h6()" class="text-xl font-extrabold tracking-tighter cursor-pointer select-none">CORE<span class="text-blue-600">GLYPH</span></div>
+        <div class="flex gap-6 text-slate-400">
+            <button onclick="nav('store')"><i class="fa-solid fa-search"></i></button>
+            <button onclick="nav('portal')"><i class="fa-solid fa-server"></i></button>
+            <button onclick="nav('guide')"><i class="fa-solid fa-book"></i></button>
+            <button onclick="nav('info')"><i class="fa-solid fa-shield"></i></button>
+        </div>
+    </nav>
+
+    <section id="store" class="pane active">
+        <div class="bg-slate-950 text-white pt-24 pb-48 px-6 text-center rounded-b-[80px] shadow-2xl relative">
+            <h1 class="text-5xl font-extrabold mb-6 tracking-tighter">Independent Nodes.</h1>
+            <div class="bg-white rounded-[30px] flex p-2 max-w-xl mx-auto shadow-2xl border-none">
+                <input id="q" placeholder="Search domains..." class="flex-1 px-6 py-4 text-slate-900 font-bold outline-none border-none text-base w-full">
+                <button id="btnSearch" onclick="doSearch()" class="grad-core text-white w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        <div id="results" class="max-w-md mx-auto -mt-24 px-4 space-y-4 pb-32"></div>
+    </section>
+
+    <section id="portal" class="pane p-6 pb-32">
+        <div class="max-w-md mx-auto mt-8">
+            <h2 class="text-4xl font-extrabold mb-8 tracking-tighter text-slate-900">Portal</h2>
+            <div class="bg-white p-10 rounded-[50px] shadow-xl border mb-10">
+                <input id="cEmail" placeholder="Owner Email" class="w-full p-6 bg-slate-50 rounded-3xl mb-6 font-bold border-none outline-blue-600">
+                <button id="btnSync" onclick="syncPortal()" class="w-full grad-core text-white py-6 rounded-3xl font-black uppercase text-xs tracking-widest shadow-xl">Sync Infrastructure</button>
+            </div>
+            <div id="cList" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <section id="guide" class="pane p-8 pb-32 max-w-md mx-auto mt-8">
+        <h2 class="text-4xl font-extrabold mb-10 tracking-tighter">Registry Guide</h2>
+        <div class="space-y-6">
+            <div class="p-6 bg-white border rounded-[30px] shadow-sm">
+                <h4 class="font-extrabold mb-2 text-blue-600">GitHub Pages</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">Provide your GitHub Username. We map your domain to your username.github.io infrastructure automatically.</p>
+            </div>
+            <div class="p-6 bg-white border rounded-[30px] shadow-sm">
+                <h4 class="font-extrabold mb-2 text-blue-600">Universal IP</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">Provide your Dedicated VPS IP address. We create the direct DNS handshake to your server.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="info" class="pane p-8 pb-32 space-y-8 max-w-md mx-auto mt-8">
+        <div>
+            <h3 class="font-extrabold text-2xl mb-4 text-blue-600">Privacy Policy</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">We strictly collect email addresses for domain ownership mapping and verification only. No data is shared with third-party advertisers.</p>
+        </div>
+        <div>
+            <h3 class="font-extrabold text-2xl mb-4 text-blue-600">Terms of Service</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">Registration lasts 365 days. All sales are final upon node activation. CoreGlyph is not responsible for hosted content.</p>
+        </div>
+    </section>
+
+    <section id="admin" class="pane p-4 bg-slate-100 min-h-screen">
+        <div class="max-w-md mx-auto mt-10">
+            <div class="bg-white p-10 rounded-[50px] shadow-sm border mb-8 text-center">
+                <input type="password" id="aPass" placeholder="Admin Key" class="w-full bg-slate-50 p-6 rounded-3xl mb-6 font-mono text-center text-2xl border-none outline-blue-600">
+                <div class="flex gap-4">
+                    <button id="btnReload" onclick="loadAdmin()" class="flex-1 bg-slate-950 text-white py-6 rounded-3xl font-black text-[10px] uppercase tracking-widest">Dashboard</button>
+                    <button onclick="openConfig()" class="flex-1 grad-core text-white py-6 rounded-3xl font-black text-[10px] uppercase tracking-widest">Config</button>
+                </div>
+            </div>
+            <div id="aOrders" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <div id="modal" class="modal">
+        <div class="bg-white p-12 rounded-[60px] w-full max-w-sm shadow-2xl text-center border">
+            <h3 id="mTitle" class="text-2xl font-extrabold mb-2 tracking-tighter"></h3>
+            <p id="mBody" class="text-slate-400 text-xs mb-10 font-medium"></p>
+            <div id="mInputBox" class="hidden mb-10"><div id="mInputWrap" class="space-y-4"></div></div>
+            <button id="mConfirm" class="w-full grad-core text-white py-6 rounded-3xl font-black uppercase text-xs tracking-widest shadow-xl">Execute</button>
+            <button onclick="closeM()" class="w-full py-5 text-slate-300 font-bold text-[10px] mt-2 uppercase tracking-widest">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const URL = "https://script.google.com/macros/s/AKfycbw6ExyheB6aysGYDMD_b8sGgvcZLtICOAmgDBP22Py5E84fKdvIpIeXxycPxy0Wfmkq/exec"; 
+        let sCount = 0, uWallet = "";
+
+        function h6() { sCount++; if(sCount==6){ sCount=0; nav('admin'); showToast("SYSTEM UNLOCKED"); } setTimeout(()=>sCount=0,3000); }
+        function nav(id) { document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+        
+        function showToast(msg) {
+            const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 4000);
+        }
+
+        function mPrompt(t,b,p,f) { 
+            const m=document.getElementById('modal'); 
+            document.getElementById('mTitle').innerText=t; document.getElementById('mBody').innerText=b; 
+            document.getElementById('mInputBox').className=p?'mb-10':'hidden'; 
+            document.getElementById('mConfirm').onclick=()=>{if(f)f(); m.classList.remove('active');}; m.classList.add('active'); 
+        }
+        function closeM() { document.getElementById('modal').classList.remove('active'); }
+
+        async function api(payload, btnId) {
+            if(btnId) document.getElementById(btnId).classList.add('loading');
+            try {
+                const r = await fetch(URL, {method:'POST', body:JSON.stringify(payload)});
+                const d = await r.json();
+                if(btnId) document.getElementById(btnId).classList.remove('loading');
+                return d;
+            } catch(e) { showToast("SYNC_ERROR"); if(btnId) document.getElementById(btnId).classList.remove('loading'); }
+        }
+
+        async function doSearch() {
+            const q = document.getElementById('q').value; if(!q) return;
+            const d = await api({action:'SEARCH', name:q}, 'btnSearch');
+            uWallet = d.wallet;
+            document.getElementById('results').innerHTML = d.results.map(i => `
+                <div class="bg-white p-8 rounded-[40px] flex justify-between items-center shadow-lg border">
+                    <div><b class="text-2xl font-extrabold tracking-tighter">${i.domain}</b><p class="text-blue-600 font-bold text-[10px] mt-1">${i.price} USDT</p></div>
+                    ${i.available ? `<button onclick="buyInit('${i.domain}', ${i.price})" class="grad-core text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase shadow-lg">Buy</button>` : `<span class="text-slate-300 font-bold text-[10px] uppercase">Active</span>`}
+                </div>`).join('');
+        }
+
+        function buyInit(domain, price) {
+            const h = `<input id="buyEmail" placeholder="Owner Email" class="w-full bg-slate-50 p-5 rounded-2xl font-bold text-sm border-none"><select id="buyType" class="w-full bg-slate-50 p-5 rounded-2xl font-bold text-sm border-none" onchange="updTarget(this.value)"><option value="GitHub">GitHub Pages</option><option value="Universal">Universal IP</option></select><input id="buyTarget" placeholder="GitHub Username" class="w-full bg-slate-50 p-5 rounded-2xl font-bold text-sm border-none">`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('Configure Node', domain, true, async () => {
+                const d = await api({action:'PLACE_ORDER', domain, email: document.getElementById('buyEmail').value, type: document.getElementById('buyType').value, target: document.getElementById('buyTarget').value});
+                pay(d.orderId, price);
+            });
+        }
+
+        function updTarget(v) { document.getElementById('buyTarget').placeholder = (v==='GitHub') ? "GitHub Username" : "Universal IP Address"; }
+
+        function pay(id, price) {
+            const h = `<div class="bg-slate-900 text-white p-6 rounded-[25px] text-[10px] break-all mb-6 text-center border border-blue-500/30">${uWallet}</div><input id="txh" placeholder="USDT TRC20 TxHash" class="w-full bg-slate-50 p-5 rounded-2xl font-bold text-center text-sm border-none">`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('Settle '+price+' USDT', 'Manual blockchain verification.', true, async () => {
+                await api({action:'SUBMIT_TX', orderId:id, hash: document.getElementById('txh').value});
+                showToast("SYNCING_TRANSACTION");
+            });
+        }
+
+        async function syncPortal() {
+            const d = await api({action:'SYNC_PORTAL', email: document.getElementById('cEmail').value}, 'btnSync');
+            showToast("DATA_RECOVERED");
+            document.getElementById('cList').innerHTML = d.nodes.map(n => `<div class="bg-white p-8 rounded-[40px] border flex justify-between items-center shadow-md"><div><b class="text-xl font-extrabold tracking-tight">${n.domain}</b><p class="text-[9px] text-slate-400 mt-2 uppercase font-black">${n.type}: ${n.target}</p></div><span class="text-[10px] font-black uppercase tracking-widest ${n.status==='Active'?'text-blue-600':'text-orange-500'}">${n.status}</span></div>`).join('');
+        }
+
+        async function loadAdmin() {
+            const d = await api({action:'ADMIN_LOAD', password: document.getElementById('aPass').value}, 'btnReload');
+            if(d.error) return showToast("ACCESS_DENIED");
+            showToast("DASHBOARD_LIVE");
+            document.getElementById('aOrders').innerHTML = d.orders.map(o => `
+                <div class="bg-white p-8 rounded-[45px] border shadow-xl space-y-5 text-left">
+                    <div class="flex justify-between font-extrabold text-sm uppercase tracking-tight"><span>${o[1]}</span><span class="text-blue-600">${o[6]}</span></div>
+                    <div class="bg-slate-50 p-5 rounded-2xl text-[10px] font-mono text-slate-500 truncate">Target: ${o[8]}</div>
+                    <div class="flex gap-3">
+                        <a href="https://tronscan.org/#/transaction/${o[5]}" target="_blank" class="flex-1 bg-slate-950 text-white text-center py-5 rounded-2xl font-black text-[9px] uppercase tracking-widest">Verify</a>
+                        <button onclick="approve('${o[0]}')" class="flex-1 grad-core text-white py-5 rounded-2xl font-black text-[9px] uppercase tracking-widest shadow-lg">Activate</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        async function approve(id) {
+            const d = await api({action:'APPROVE', password: document.getElementById('aPass').value, orderId: id});
+            if(d.status) { showToast("NODE_ACTIVE"); loadAdmin(); }
+        }
+
+        function openConfig() {
+            const h = `<input id="nw" placeholder="Update USDT Wallet" class="w-full bg-slate-50 p-5 rounded-2xl font-bold border-none text-sm mb-4"><input id="np" placeholder="Update Admin Key" class="w-full bg-slate-50 p-5 rounded-2xl font-bold border-none text-sm"><div class="border-t pt-8 mt-4"><p class="text-[10px] font-black text-blue-600 mb-4 uppercase tracking-widest">Price Matrix</p><input id="nt" placeholder="TLD (ng)" class="w-full bg-slate-50 p-5 rounded-2xl font-bold border-none text-sm mb-3"><input id="nv" placeholder="Price (25)" class="w-full bg-slate-50 p-5 rounded-2xl font-bold border-none text-sm"></div>`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('Infrastructure', 'Global configuration.', true, async () => {
+                const pass = document.getElementById('aPass').value;
+                if(document.getElementById('nw').value || document.getElementById('np').value) await api({action:'UPDATE_CONFIG', password: pass, newWallet: document.getElementById('nw').value, newPass: document.getElementById('np').value});
+                if(document.getElementById('nt').value && document.getElementById('nv').value) await api({action:'SET_PRICE', password: pass, tld: document.getElementById('nt').value, price: document.getElementById('nv').value});
+                showToast("SYNC_COMPLETE"); loadAdmin();
+            });
+        }
+    </script>
+</body>
+</html>
